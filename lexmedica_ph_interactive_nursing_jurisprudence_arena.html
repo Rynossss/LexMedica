@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexMedica PH | Interactive Nursing Jurisprudence Arena — BatStateU CHS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel (Judicial Prestige), Playfair Display (Editorial), Plus Jakarta Sans (Clean Clinical UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            court: {
+              950: '#060B19',
+              900: '#0B132B',
+              800: '#1C2541',
+              700: '#2A3659',
+            },
+            spartan: {
+              800: '#641217',
+              700: '#8B1E24',
+              600: '#A8242B',
+              100: '#FDECEC',
+            },
+            gold: {
+              600: '#B59024',
+              500: '#D4AF37',
+              400: '#E5C65C',
+              100: '#FAF3DC',
+            },
+            parchment: '#F8F7F4'
+          },
+          fontFamily: {
+            judicial: ['Cinzel', 'serif'],
+            editorial: ['Playfair Display', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F3EF;
+      color: #0B132B;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Judicial & Caduceus Geometric Background Pattern */
+    .bg-court-pattern {
+      background-color: #0B132B;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(139, 30, 36, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.16) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* 3D Flashcard Flip Mechanics */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Gold Shimmer Border Effect */
+    .gold-border-glow {
+      box-shadow: 0 10px 30px -10px rgba(11, 19, 43, 0.25), 0 0 0 1px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EAE8E1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1C2541;
+      border-radius: 9999px;
+    }
+
+    /* Print Styling for Performance Task Report */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-audit-report, #printable-audit-report * {
+        visibility: visible;
+      }
+      #printable-audit-report {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+    }
+    .animate-pulse-gold {
+      animation: pulseGold 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-500 selection:text-court-950">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- TOP INSTITUTIONAL & JURISPRUDENCE HEADER -->
+  <header class="bg-court-pattern text-white border-b-4 border-gold-500 shadow-2xl relative overflow-hidden">
+    <!-- Decorative Scales & Caduceus Watermark SVG -->
+    <svg class="absolute right-[-40px] top-[-30px] w-72 h-72 text-gold-500 opacity-[0.06] pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2L13.5 5H19V7H17.8L21 14C21 16.21 19.21 18 17 18C14.79 18 13 16.21 13 14L16.2 7H13V19H17V21H7V19H11V7H7.8L11 14C11 16.21 9.21 18 7 18C4.79 18 3 16.21 3 14L6.2 7H5V5H10.5L12 2ZM7 9.24L4.9 14H9.1L7 9.24ZM17 9.24L14.9 14H19.1L17 9.24Z"/>
+    </svg>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 relative z-10">
+      <!-- University Top Bar -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-3.5">
+          <!-- Custom Emblem SVG (BSU Red Spartan + Scales of Justice + Nursing Lamp) -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-spartan-700 via-spartan-800 to-court-900 border-2 border-gold-500 flex items-center justify-center shadow-lg shrink-0">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18"/>
+              <path d="M5 7h14"/>
+              <path d="M5 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>
+              <path d="M19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>
+              <path d="M8 21h8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">Batangas State University • The National Engineering University</span>
+              <span class="hidden sm:inline-block text-white/30">|</span>
+              <span class="text-[11px] font-semibold text-rose-200 bg-spartan-700/60 border border-spartan-600/50 px-2 py-0.5 rounded-full">College of Health Sciences</span>
+            </div>
+            <h1 class="font-judicial text-xl sm:text-3xl font-extrabold tracking-wide text-white mt-1">
+              LEXMEDICA <span class="text-gold-400">PH</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              NCM 119: Nursing Leadership & Management — <span class="text-white font-semibold">Legal Responsibilities Interactive Arena</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Jurisprudence XP & Rank Status Card -->
+        <div class="bg-court-800/80 backdrop-blur-md border border-gold-500/30 rounded-2xl p-3 sm:px-4 flex items-center justify-between md:justify-end gap-4 shadow-inner">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-gold-400 font-bold">Judicial Rank</div>
+            <div id="user-rank-label" class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>⚖️</span> Student Nurse Advocate
+            </div>
+            <div class="w-36 sm:w-44 h-1.5 bg-court-950 rounded-full mt-1.5 overflow-hidden">
+              <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-spartan-600 via-gold-500 to-gold-400 transition-all duration-500" style="width: 10%;"></div>
+            </div>
+          </div>
+          <div class="text-right border-l border-white/10 pl-4">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Lex XP</div>
+            <div id="user-xp-count" class="text-xl font-extrabold text-gold-400 font-judicial">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 pt-4" aria-label="Module Navigation">
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-tab active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gold-500 text-court-950 shadow-lg">
+          <span>🗂️</span>
+          <span>1. Jurisprudence Flashcards</span>
+          <span id="badge-flashcards" class="bg-court-900 text-gold-400 text-[10px] px-2 py-0.5 rounded-full">0/24</span>
+        </button>
+        <button onclick="switchTab('simulator')" id="tab-simulator" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>🚨</span>
+          <span>2. Code Lex Crisis Simulator</span>
+          <span id="badge-simulator" class="bg-spartan-700 text-white text-[10px] px-2 py-0.5 rounded-full">5 Cases</span>
+        </button>
+        <button onclick="switchTab('perftask')" id="tab-perftask" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>📋</span>
+          <span>3. Performance Task Audit Builder</span>
+          <span class="bg-emerald-600/80 text-white text-[10px] px-2 py-0.5 rounded-full">Exportable</span>
+        </button>
+        <button onclick="switchTab('codex')" id="tab-codex" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white/10 text-slate-200 hover:bg-white/20">
+          <span>📜</span>
+          <span>4. PH Nursing Law Codex</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN INTERACTIVE ARENA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: 3D INTERACTIVE JURISPRUDENCE FLASHCARDS                     -->
+    <!-- ===================================================================== -->
+    <section id="view-flashcards" class="module-view space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-spartan-700 bg-spartan-100 px-3 py-1 rounded-full">
+            <span>⚡</span> Tech-Enhanced Activity • Active Recall Deck
+          </span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-court-900 mt-2">
+            Philippine Nursing Jurisprudence Flashcards
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Tap or click any card to flip between the <strong class="text-court-900">Statute / Legal Doctrine</strong> and its <strong class="text-spartan-700">Clinical Nursing Implication</strong>.
+          </p>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterCards('all')" data-cat="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-court-900 text-white shadow-sm transition">All (24)</button>
+          <button onclick="filterCards('nursing-health')" data-cat="nursing-health" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">PH Nursing & Health Laws</button>
+          <button onclick="filterCards('labor-unions')" data-cat="labor-unions" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Labor & Unions</button>
+          <button onclick="filterCards('malpractice')" data-cat="malpractice" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Breach, Negligence & Malpractice</button>
+          <button onclick="filterCards('special-legal')" data-cat="special-legal" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Wills, Crimes & Evidence</button>
+        </div>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div class="max-w-3xl mx-auto">
+        <!-- Progress Bar & Controls -->
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span id="card-counter" class="text-xs font-bold uppercase tracking-wider text-slate-500">Card 1 of 24</span>
+          <div class="flex items-center gap-2">
+            <button onclick="shuffleDeck()" class="inline-flex items-center gap-1.5 text-xs font-bold text-court-800 bg-white border border-slate-300 hover:border-gold-500 px-3 py-1.5 rounded-xl shadow-sm transition">
+              <span>🔀</span> Shuffle Deck
+            </button>
+            <button onclick="resetMastery()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-300 hover:text-spartan-700 px-3 py-1.5 rounded-xl shadow-sm transition">
+              <span>↺</span> Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Flip Card Container -->
+        <div onclick="flipCard()" class="perspective-1000 cursor-pointer select-none group">
+          <div id="flashcard-inner" class="preserve-3d relative w-full min-h-[340px] sm:min-h-[370px]">
+            
+            <!-- FRONT OF CARD -->
+            <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-court-900 via-court-800 to-court-950 text-white rounded-3xl p-6 sm:p-10 gold-border-glow flex flex-col justify-between border-2 border-gold-500/40">
+              <div class="flex items-center justify-between gap-2">
+                <span id="card-front-category" class="text-[11px] font-extrabold uppercase tracking-widest bg-gold-500/20 text-gold-400 border border-gold-500/40 px-3 py-1 rounded-full">
+                  PH Nursing Law
+                </span>
+                <span id="card-mastered-pill" class="hidden text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
+                  ✓ Mastered
+                </span>
+              </div>
+
+              <div class="my-auto text-center py-6">
+                <div class="text-xs uppercase tracking-[0.2em] text-slate-400 font-semibold mb-2">Statute / Legal Concept</div>
+                <h3 id="card-front-title" class="font-judicial text-2xl sm:text-4xl font-extrabold text-gold-400 leading-tight">
+                  Republic Act No. 9173
+                </h3>
+                <p id="card-front-subtitle" class="text-base sm:text-lg text-slate-200 font-medium mt-3 max-w-xl mx-auto">
+                  Philippine Nursing Act of 2002 (Section 28: Scope of Nursing Practice)
+                </p>
+              </div>
+
+              <div class="flex items-center justify-center gap-2 text-xs text-gold-400/90 font-semibold pt-3 border-t border-white/10">
+                <span>👆 Tap card or press Spacebar to reveal legal ruling & clinical duty</span>
+              </div>
+            </div>
+
+            <!-- BACK OF CARD -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-white text-court-900 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col justify-between border-2 border-spartan-700">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-spartan-700 flex items-center gap-1.5">
+                  <span>⚖️</span> Legal Provision & Clinical Ruling
+                </span>
+                <span id="card-back-ref" class="text-xs font-bold text-slate-500">RA 9173</span>
+              </div>
+
+              <div class="my-auto py-4 space-y-3 overflow-y-auto">
+                <p id="card-back-definition" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+                  Governs nursing education, licensure, and practice in the Philippines, replacing RA 7164. Authorizes RNs to perform nursing assessments, carry out written prescriptions, provide health education, and maintain accurate patient records.
+                </p>
+                <div class="bg-gold-100/80 border-l-4 border-gold-500 p-3.5 rounded-r-xl">
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-court-900">Clinical / Board Exam Takeaway:</div>
+                  <p id="card-back-implication" class="text-xs sm:text-sm text-slate-700 mt-1">
+                    Administering medications without a valid written prescription or practicing beyond Section 28 exposes the RN to license suspension/revocation by the PRC-BON.
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-slate-400 font-medium pt-2 border-t border-slate-100">
+                Tap again to flip back
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Flashcard Action Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+          <button onclick="prevCard()" class="py-3 px-4 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 text-court-900 font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>←</span> Previous
+          </button>
+          <button onclick="markCardStatus(false)" class="py-3 px-4 rounded-2xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>🔁</span> Review Again
+          </button>
+          <button onclick="markCardStatus(true)" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5">
+            <span>✓</span> Mark Mastered (+15 XP)
+          </button>
+          <button onclick="nextCard()" class="py-3 px-4 rounded-2xl bg-court-900 hover:bg-court-800 text-gold-400 font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5">
+            <span>Next</span> <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: CODE LEX CLINICAL-LEGAL CRISIS SIMULATOR                    -->
+    <!-- ===================================================================== -->
+    <section id="view-simulator" class="module-view hidden space-y-6">
+      <!-- Simulator Header & Live Vital Meters -->
+      <div class="bg-court-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-gold-500/30">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-gold-400 bg-gold-500/15 border border-gold-500/30 px-3 py-1 rounded-full">
+              <span>🚨</span> Interactive Clinical Jurisprudence Simulation
+            </span>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold mt-2">
+              CODE LEX: Hospital Duty & Courtroom Survival
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Navigate 5 high-stakes Philippine hospital scenarios. Every choice impacts your <strong class="text-emerald-400">Patient Safety</strong>, <strong class="text-gold-400">Legal Compliance</strong>, and <strong class="text-rose-400">PRC License Shield</strong>.
+            </p>
+          </div>
+
+          <!-- 3 Live Meters -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+            <div class="bg-court-950/90 border border-white/10 rounded-2xl p-3 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Patient Safety</div>
+              <div id="meter-safety" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">100%</div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+                <div id="bar-safety" class="h-full bg-emerald-500 transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="bg-court-950/90 border border-white/10 rounded-2xl p-3 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-gold-400 font-bold">Legal Compliance</div>
+              <div id="meter-legal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">100%</div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+                <div id="bar-legal" class="h-full bg-gold-500 transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="bg-court-950/90 border border-white/10 rounded-2xl p-3 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-rose-400 font-bold">PRC License Shield</div>
+              <div id="meter-license" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">100%</div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+                <div id="bar-license" class="h-full bg-rose-500 transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario Stage Container -->
+      <div id="sim-stage" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 max-w-4xl mx-auto">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: PERFORMANCE TASK — LEGAL RISK AUDIT & PROTOCOL BUILDER      -->
+    <!-- ===================================================================== -->
+    <section id="view-perftask" class="module-view hidden space-y-6">
+      <!-- Task Overview Banner -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+            <span>📋</span> NCM 119 Performance Task • Interactive Blueprint Builder
+          </span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-court-900 mt-2">
+            Hospital Unit Legal Risk Audit & Malpractice Prevention Plan
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Complete the interactive audit below (or load a sample clinical scenario) to generate a formatted, rubric-aligned <strong class="text-court-900">Clinical-Legal Audit Brief</strong> ready for submission or printing.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="loadSampleAudit()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-gold-100 text-court-900 border border-gold-500 hover:bg-gold-200 transition flex items-center gap-1.5">
+            <span>✨</span> Load Sample ER/Ward Audit
+          </button>
+          <button onclick="window.print()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-spartan-700 text-white hover:bg-spartan-800 shadow-md transition flex items-center gap-1.5">
+            <span>🖨️</span> Print / Save PDF Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Student / Group Metadata Input -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Student / Group Name</label>
+          <input id="audit-student-name" type="text" value="BSN 4106 — Group 3" oninput="renderAuditPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-court-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Assigned Clinical Area</label>
+          <select id="audit-unit" onchange="renderAuditPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-court-900 bg-white">
+            <option value="Emergency Department (ER Trauma & Triage)">Emergency Department (ER Trauma & Triage)</option>
+            <option value="Medical-Surgical Ward (Acute Care)">Medical-Surgical Ward (Acute Care)</option>
+            <option value="Intensive Care Unit (ICU / Critical Care)">Intensive Care Unit (ICU / Critical Care)</option>
+            <option value="Obstetrics & Delivery Room (OB-DR)">Obstetrics & Delivery Room (OB-DR)</option>
+            <option value="Operating Room & PACU">Operating Room & PACU</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Course & Instructor</label>
+          <input id="audit-instructor" type="text" value="NCM 119 | Ma'am Cynthia P. Hernandez, RN, MAN" oninput="renderAuditPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-court-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Audit Date</label>
+          <input id="audit-date" type="text" value="November 2026" oninput="renderAuditPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-court-900" />
+        </div>
+      </div>
+
+      <!-- Interactive Hazard Entry Builder -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Form to Add Clinical-Legal Risk -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 space-y-4 h-fit">
+          <h3 class="font-judicial text-lg font-bold text-court-900 border-b border-slate-200 pb-2.5 flex items-center gap-2">
+            <span>➕</span> Add Clinical-Legal Hazard Entry
+          </h3>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. Clinical Situation / Potential Violation</label>
+            <textarea id="risk-scenario" rows="2" placeholder="e.g., Requiring a P15,000 cash deposit from an unstable vehicular accident patient prior to emergency stabilization..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-spartan-700"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. Applicable Philippine Law / Legal Doctrine</label>
+            <select id="risk-law" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:border-spartan-700">
+              <option value="RA 10932 — Strengthened Anti-Hospital Deposit Law (2017)">RA 10932 — Strengthened Anti-Hospital Deposit Law (2017)</option>
+              <option value="RA 9173 — Philippine Nursing Act of 2002 (Sec. 28 Scope of Practice)">RA 9173 — Philippine Nursing Act of 2002 (Sec. 28 Scope)</option>
+              <option value="RA 10173 — Data Privacy Act of 2012 & Privileged Communication">RA 10173 — Data Privacy Act of 2012 & Privileged Comm.</option>
+              <option value="RA 11166 — Philippine HIV and AIDS Policy Act (2018)">RA 11166 — Philippine HIV and AIDS Policy Act (2018)</option>
+              <option value="Professional Negligence / Malpractice (5 Elements of Liability)">Professional Negligence / Malpractice (5 Elements)</option>
+              <option value="Strict Product Liability & Breach of Duty (Faulty Equipment)">Strict Product Liability & Breach of Duty (Faulty Equipment)</option>
+              <option value="PD 442 (Labor Code) & RA 11058 (OSH Standards Law)">PD 442 (Labor Code) & RA 11058 (OSH Standards Law)</option>
+              <option value="RA 7305 — Magna Carta of Public Health Workers (1992)">RA 7305 — Magna Carta of Public Health Workers (1992)</option>
+              <option value="Revised Penal Code (Falsification of Medical Records / Crimes)">Revised Penal Code (Falsification of Records / Crimes)</option>
+              <option value="Law on Wills & Testamentary Capacity (Civil Code)">Law on Wills & Testamentary Capacity (Civil Code)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. Liability Classification</label>
+            <select id="risk-liability" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:border-spartan-700">
+              <option value="Personal Liability + Criminal/Administrative Sanctions">Personal Liability + Criminal/Administrative Sanctions</option>
+              <option value="Joint Liability (Nurse, Physician & Hospital via Respondeat Superior)">Joint Liability (Nurse, Physician & Hospital / Respondeat Superior)</option>
+              <option value="Manager Liability (Negligent Supervision / Improper Delegation)">Manager Liability (Negligent Supervision / Improper Delegation)</option>
+              <option value="Institutional / Employer Labor & OSH Liability">Institutional / Employer Labor & OSH Liability</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">4. Preventive Nursing Protocol & Advocacy Action</label>
+            <textarea id="risk-protocol" rows="2" placeholder="e.g., Immediately initiate life-saving triage & stabilization without financial demand; document emergency status and escalate to Charge Nurse..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-spartan-700"></textarea>
+          </div>
+
+          <button onclick="addAuditItem()" class="w-full py-3 px-4 rounded-2xl bg-court-900 hover:bg-court-800 text-gold-400 font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <span>⚖️</span> Add Entry to Audit Blueprint (+25 XP)
+          </button>
+        </div>
+
+        <!-- Right Column: Live Printable Audit Report Preview -->
+        <div id="printable-audit-report" class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-court-900/15 space-y-5">
+          <!-- Official BSU Header for Print -->
+          <div class="border-b-2 border-spartan-700 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-spartan-700">Batangas State University • The National Engineering University</div>
+              <div class="text-xs font-bold text-slate-600">College of Health Sciences — Pablo Borbon Campus</div>
+              <h3 class="font-judicial text-lg sm:text-xl font-extrabold text-court-900 mt-1">CLINICAL-LEGAL RISK AUDIT & PROTOCOL BLUEPRINT</h3>
+            </div>
+            <div class="text-left sm:text-right text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div><strong class="text-court-900">Submitted by:</strong> <span id="prev-student">BSN 4106 — Group 3</span></div>
+              <div><strong class="text-court-900">Clinical Unit:</strong> <span id="prev-unit">Emergency Department (ER Trauma & Triage)</span></div>
+              <div><strong class="text-court-900">Course:</strong> <span id="prev-instructor">NCM 119 | Ma'am Cynthia P. Hernandez, RN, MAN</span></div>
+            </div>
+          </div>
+
+          <!-- Audit Matrix Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-court-900 text-gold-400 uppercase tracking-wider text-[10px]">
+                  <th class="p-3 rounded-tl-xl">#</th>
+                  <th class="p-3">Clinical Hazard / Scenario</th>
+                  <th class="p-3">Applicable Law & Liability</th>
+                  <th class="p-3 rounded-tr-xl">Preventive Nursing Protocol</th>
+                  <th class="p-3 no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body" class="divide-y divide-slate-200">
+                <!-- Dynamic rows inserted here -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Rubric Self-Check Summary -->
+          <div class="bg-parchment rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-court-900 uppercase tracking-wider">Performance Task Completeness</div>
+              <p id="audit-status-text" class="text-xs text-slate-600 mt-0.5">Add at least 3 clinical-legal hazards to meet the Exemplary (20/20 pts) standard.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button onclick="copyAuditSummary()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-court-900 text-xs font-bold text-court-900 transition">
+                📋 Copy Text Summary
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: QUICK-REFERENCE PH NURSING LAW CODEX                        -->
+    <!-- ===================================================================== -->
+    <section id="view-codex" class="module-view hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-court-900 bg-gold-100 px-3 py-1 rounded-full">
+            <span>📜</span> Searchable Compendium
+          </span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-court-900 mt-2">
+            Philippine Nursing & Healthcare Law Codex
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Instant lookup of all Republic Acts, Presidential Decrees, Executive Orders, and Tort Doctrines from your NCM 119 module.
+          </p>
+        </div>
+
+        <div class="w-full md:w-80">
+          <input id="codex-search" type="text" oninput="renderCodex()" placeholder="Search RA 9173, malpractice, overtime, HIV..." class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-gold-500 focus:outline-none text-sm font-medium shadow-sm" />
+        </div>
+      </div>
+
+      <div id="codex-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-court-950 text-slate-400 border-t border-white/10 py-6 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <span class="font-bold text-white">Batangas State University — The National Engineering University</span> • College of Health Sciences (Pablo Borbon Campus)
+      </div>
+      <div class="text-center sm:text-right">
+        NCM 119: Legal Responsibilities • Crafted by <span class="text-gold-400 font-bold">BSN 4106 — Group 3</span> • Presented to <span class="text-white font-semibold">Ma'am Cynthia P. Hernandez, RN, MAN</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. STATE & XP GAMIFICATION SYSTEM
+    // -------------------------------------------------------------------------
+    let userXP = 0;
+    let masteredIds = new Set();
+    let currentCategory = 'all';
+    let currentCardIndex = 0;
+    let isFlipped = false;
+
+    function addXP(points, reason) {
+      userXP += points;
+      document.getElementById('user-xp-count').textContent = userXP;
+      const pct = Math.min(100, Math.round((userXP / 500) * 100));
+      document.getElementById('xp-progress-bar').style.width = Math.max(10, pct) + '%';
+
+      const rankEl = document.getElementById('user-rank-label');
+      if (userXP >= 400) {
+        rankEl.innerHTML = '<span>👑</span> Chief Nurse Jurist';
+      } else if (userXP >= 250) {
+        rankEl.innerHTML = '<span>⚖️</span> Senior Legal Advocate RN';
+      } else if (userXP >= 100) {
+        rankEl.innerHTML = '<span>🛡️</span> Jurisprudence Defender';
+      } else {
+        rankEl.innerHTML = '<span>⚖️</span> Student Nurse Advocate';
+      }
+
+      if (reason) showToast(`+${points} Lex XP: ${reason}`, 'gold');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColors = {
+        gold: 'bg-court-900 border-gold-500 text-gold-400',
+        success: 'bg-emerald-900 border-emerald-400 text-emerald-100',
+        danger: 'bg-spartan-800 border-rose-400 text-white',
+        info: 'bg-court-800 border-slate-500 text-white'
+      };
+      toast.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center justify-between gap-3 transform transition-all duration-300 translate-y-2 opacity-0 ${bgColors[type] || bgColors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. TAB SWITCHING
+    // -------------------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.module-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-gold-500', 'text-court-950', 'shadow-lg');
+        btn.classList.add('bg-white/10', 'text-slate-200');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.remove('bg-white/10', 'text-slate-200');
+      activeBtn.classList.add('bg-gold-500', 'text-court-950', 'shadow-lg');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. FLASHCARD DATASET (24 HIGH-YIELD CARDS ALIGNED WITH GROUP 3 DRAFT)
+    // -------------------------------------------------------------------------
+    const flashcardsData = [
+      // Nursing & Health Laws
+      {
+        id: 1,
+        category: 'nursing-health',
+        catLabel: 'PH Nursing Law',
+        title: 'Republic Act No. 9173',
+        subtitle: 'Philippine Nursing Act of 2002 (Repealed RA 7164)',
+        ref: 'RA 9173 • Sec. 13 & 28',
+        definition: 'Primary law regulating nursing education, licensure, and practice in the Philippines under the PRC and Professional Regulatory Board of Nursing (PRBON). Section 28 defines the Scope of Nursing Practice.',
+        implication: 'RNs can only administer medications and treatments based on valid written prescriptions. Practicing beyond scope or gross negligence leads to license suspension or revocation.'
+      },
+      {
+        id: 2,
+        category: 'nursing-health',
+        catLabel: 'Health Law',
+        title: 'Republic Act No. 10932',
+        subtitle: 'Strengthened Anti-Hospital Deposit Law (2017)',
+        ref: 'RA 10932',
+        definition: 'Prohibits hospitals and medical clinics from demanding any deposit or advance payment before administering basic emergency care and stabilization to patients in emergency or serious conditions.',
+        implication: 'Emergency triage and stabilization ALWAYS come before billing. Violations carry stiff fines and imprisonment for hospital officials and staff who refuse emergency care.'
+      },
+      {
+        id: 3,
+        category: 'nursing-health',
+        catLabel: 'Health & Privacy Law',
+        title: 'Republic Act No. 10173',
+        subtitle: 'Data Privacy Act of 2012',
+        ref: 'RA 10173',
+        definition: 'Protects personal and sensitive personal information, including medical records, laboratory results, and patient diagnoses, mandating lawful processing and strict confidentiality.',
+        implication: 'Never post patient photos/charts on social media, leave charts unattended, or discuss patient cases in public elevators/hallways.'
+      },
+      {
+        id: 4,
+        category: 'nursing-health',
+        catLabel: 'Health Law',
+        title: 'Republic Act No. 11166',
+        subtitle: 'Philippine HIV and AIDS Policy Act of 2018',
+        ref: 'RA 11166',
+        definition: 'Strengthens HIV prevention, testing, and treatment while strictly prohibiting discrimination and safeguarding the confidentiality of a person’s HIV status.',
+        implication: 'Disclosure of HIV status without written consent (except to strictly authorized health workers directly involved in care or court order) is a punishable criminal offense.'
+      },
+      {
+        id: 5,
+        category: 'nursing-health',
+        catLabel: 'Public Health Law',
+        title: 'Republic Act No. 11332',
+        subtitle: 'Mandatory Reporting of Notifiable Diseases Act (2019)',
+        ref: 'RA 11332',
+        definition: 'Mandates accurate and timely reporting of notifiable diseases and health events of public health concern to the DOH Epidemiology Bureau and local health authorities.',
+        implication: 'Balancing privacy with public safety: nurses must immediately report suspected epidemic-prone diseases (e.g., measles, rabies, dengue, emerging infections) through proper channels.'
+      },
+      {
+        id: 6,
+        category: 'nursing-health',
+        catLabel: 'Health Law',
+        title: 'Republic Act No. 11036',
+        subtitle: 'Mental Health Act of 2018',
+        ref: 'RA 11036',
+        definition: 'Integrates mental health services into the general healthcare system and protects the rights of service users against discrimination, inhumane treatment, and involuntary restraint.',
+        implication: 'Informed consent, least restrictive environment, and dignity must be upheld for psychiatric patients at all times.'
+      },
+      {
+        id: 7,
+        category: 'nursing-health',
+        catLabel: 'Public Health Law',
+        title: 'RA 11223 & RA 9288',
+        subtitle: 'Universal Health Care Act (2019) & Newborn Screening Act (2004)',
+        ref: 'RA 11223 • RA 9288',
+        definition: 'RA 11223 automatically enrolls all Filipinos into PhilHealth and strengthens primary care. RA 9288 mandates newborn screening within 24–72 hours of birth for early detection of metabolic disorders.',
+        implication: 'Nurses play key roles in community health navigation, immunization, specimen collection (heel prick), and parent counseling.'
+      },
+      {
+        id: 8,
+        category: 'nursing-health',
+        catLabel: 'Maternal & Senior Laws',
+        title: 'RA 7600, RA 10028, RA 10354 & RA 9994',
+        subtitle: 'Breastfeeding, RH Law & Expanded Senior Citizens Act',
+        ref: 'Maternal & Elderly Statutes',
+        definition: 'RA 7600 & RA 10028 enforce rooming-in and workplace lactation stations; RA 10354 guarantees reproductive health access; RA 9994 grants 20% discounts and VAT exemption on medicines/health services for seniors.',
+        implication: 'Nurses advocate for immediate skin-to-skin latching after delivery and ensure elderly patients receive legally mandated healthcare privileges.'
+      },
+
+      // Labor Laws & Unions
+      {
+        id: 9,
+        category: 'labor-unions',
+        catLabel: 'Labor Law',
+        title: 'Presidential Decree No. 442',
+        subtitle: 'Labor Code of the Philippines (1974)',
+        ref: 'PD 442 • Book III',
+        definition: 'Governs private-sector employment: normal 8-hour workday, +25% minimum overtime pay, +10% night shift differential (10:00 PM–6:00 AM), holiday pay, 5-day Service Incentive Leave after 1 year, and Security of Tenure.',
+        implication: 'A nurse cannot be dismissed without both a just/authorized cause (substantive due process) and twin-notice hearing procedure (procedural due process).'
+      },
+      {
+        id: 10,
+        category: 'labor-unions',
+        catLabel: 'Public Health Labor',
+        title: 'Republic Act No. 7305',
+        subtitle: 'Magna Carta of Public Health Workers (1992)',
+        ref: 'RA 7305',
+        definition: 'Protects government health workers, granting hazard allowance, subsistence allowance, laundry allowance, longevity pay (every 5 years), and protection against unfair transfer or termination.',
+        implication: 'Public hospital nurses exposed to high-risk infectious or radiation areas are legally entitled to hazard pay based on salary grade.'
+      },
+      {
+        id: 11,
+        category: 'labor-unions',
+        catLabel: 'Workplace Safety',
+        title: 'Republic Act No. 11058',
+        subtitle: 'Occupational Safety and Health (OSH) Standards Law (2018)',
+        ref: 'RA 11058',
+        definition: 'Requires employers to provide a safe workplace, free appropriate PPE, safety training, and OSH programs, and grants workers the right to refuse unsafe work where imminent danger exists.',
+        implication: 'Hospitals cannot charge nurses for essential PPE or force staff to handle hazardous agents without proper protective gear and training.'
+      },
+      {
+        id: 12,
+        category: 'labor-unions',
+        catLabel: 'Leave & Pay Statutes',
+        title: 'RA 11210, RA 8187 & PD 851',
+        subtitle: 'Expanded Maternity Leave, Paternity Leave & 13th-Month Pay',
+        ref: 'RA 11210 • RA 8187 • PD 851',
+        definition: 'RA 11210 grants 105 days paid maternity leave (+15 days for solo mothers; 60 days for miscarriage). RA 8187 grants 7 days paid paternity leave (first 4 deliveries). PD 851 mandates 13th-month pay (at least 1/12 of annual basic salary).',
+        implication: 'These statutory benefits apply regardless of probationary or regular status, provided qualifying service conditions are met.'
+      },
+      {
+        id: 13,
+        category: 'labor-unions',
+        catLabel: 'Employment Contracts',
+        title: 'Probationary vs. Regular Employment',
+        subtitle: '6-Month Rule & Nursing Work Contracts',
+        ref: 'Labor Code • Art. 296',
+        definition: 'Probationary employment generally must not exceed 6 months, and reasonable standards for regularization must be communicated at the time of hiring. Failure to communicate standards makes the nurse regular from Day 1.',
+        implication: 'Always review your nursing contract for job scope, shifting hours, salary/allowances, leave credits, and termination clauses before signing.'
+      },
+      {
+        id: 14,
+        category: 'labor-unions',
+        catLabel: 'Collective Bargaining',
+        title: 'Collective Bargaining Agreement (CBA) & EO 180 / RA 9481',
+        subtitle: 'Nurses’ Right to Self-Organization & Labor Unions',
+        ref: '1987 Const. Art. XIII Sec. 3',
+        definition: '1987 Constitution, RA 9481 (private sector), and EO 180 (government employees) guarantee nurses’ right to form unions and negotiate CBAs covering wages, nurse-to-patient ratios, PPE, and grievance procedures.',
+        implication: '6 Steps of Collective Bargaining: Organization → Representation → Proposal → Negotiation → Agreement (Ratification) → Implementation.'
+      },
+
+      // Breach, Negligence & Malpractice
+      {
+        id: 15,
+        category: 'malpractice',
+        catLabel: 'Tort Law',
+        title: 'Negligence vs. Malpractice',
+        subtitle: 'Unintentional Tort vs. Professional Negligence',
+        ref: 'Nursing Jurisprudence',
+        definition: 'Negligence is the omission to do what a reasonable and prudent person would do (or doing what they would not do). Malpractice is professional negligence—failure of a trained professional to meet the nursing standard of care.',
+        implication: 'Not taking action when seeing a deteriorating patient is still negligence! Ignorance is never a valid legal excuse.'
+      },
+      {
+        id: 16,
+        category: 'malpractice',
+        catLabel: 'Malpractice Liability',
+        title: 'The 5 Elements of Malpractice',
+        subtitle: 'Required Proof for Professional Liability',
+        ref: 'Elements of Liability',
+        definition: 'All 5 must be proven: (1) Duty to use due care, (2) Breach of duty, (3) Foreseeability of harm, (4) Direct causal relationship (proximate cause) between breach and injury, and (5) Actual Injury (more than transitory).',
+        implication: 'If a nurse gives the wrong medication dose (breach) but no actual harm occurs to the patient, malpractice liability is not established—though hospital disciplinary action still applies.'
+      },
+      {
+        id: 17,
+        category: 'malpractice',
+        catLabel: 'Legal Doctrines',
+        title: 'Respondeat Superior & Personal Liability',
+        subtitle: 'Extending Liability in Healthcare',
+        ref: 'Vicarious & Joint Liability',
+        definition: 'Under Respondeat Superior ("Let the master answer"), the hospital is vicariously liable for negligent acts of employees acting within the scope of employment. However, Personal Liability still holds the nurse accountable for their own wrongful act.',
+        implication: 'Following a physician’s or supervisor’s order that you KNOW is unsafe or improper does NOT excuse you from personal liability.'
+      },
+      {
+        id: 18,
+        category: 'malpractice',
+        catLabel: 'Product & Equipment Law',
+        title: 'Strict Product Liability & Breach of Duty',
+        subtitle: 'Defective Medical Equipment in Nursing Practice',
+        ref: 'Equipment Safety Doctrine',
+        definition: 'Courts eliminated the old "privity of contract" rule. Under strict product liability, defective equipment falls under negligence elements (duty & breach) if a nurse knowingly uses faulty devices.',
+        implication: 'Refuse to use equipment you know is defective, tag it out of service immediately, avoid unfamiliar machines, and maintain documented equipment competency.'
+      },
+      {
+        id: 19,
+        category: 'malpractice',
+        catLabel: 'Case Law & Advocacy',
+        title: 'Sullivan v. Edward Hospital & Persistent Advocacy',
+        subtitle: 'Expert Testimony & Duty to Escalate',
+        ref: 'Case Precedent',
+        definition: 'In Sullivan v. Edward Hospital (2004), the court ruled that physicians cannot testify as expert witnesses on nursing standards of care—only nurses in the same specialty can. Persistent advocacy requires escalating unresolved clinical concerns up the chain of command.',
+        implication: 'If a resident physician ignores critical vital sign changes, the nurse must persist and escalate to the Charge Nurse or attending physician to prevent liability.'
+      },
+
+      // Special Legal Topics (Wills, Crimes, Evidence, Privileged Comm)
+      {
+        id: 20,
+        category: 'special-legal',
+        catLabel: 'Law on Wills',
+        title: 'Wills & Testamentary Capacity',
+        subtitle: 'Nurses as Witnesses to a Patient’s Last Will',
+        ref: 'Civil Code of the Philippines',
+        definition: 'A will is a legal declaration of a person’s wishes regarding property disposal after death. Requires testamentary capacity: of legal age (18+) and of sound mind (knowing nature of act, property, and natural heirs).',
+        implication: 'Before witnessing a notarial will, assess and document the patient’s orientation, alertness, and absence of sedating drugs/coercion. Note: A nurse named as a beneficiary cannot validly witness the will.'
+      },
+      {
+        id: 21,
+        category: 'special-legal',
+        catLabel: 'Criminal Law',
+        title: 'Crimes Related to Nursing Practice',
+        subtitle: 'Felonies, Stages of Execution & Falsification',
+        ref: 'Revised Penal Code',
+        definition: 'Crimes are acts punishable by law (Felonies: committed by deceit/dolo or fault/culpa). Stages: Attempted, Frustrated, Consummated. Common nursing crimes: Reckless imprudence resulting in homicide/physical injuries, abortion, infanticide, and falsification of medical records.',
+        implication: 'Never alter, erase, or fabricate charting to cover up an error—falsification of public/commercial documents is a severe criminal felony.'
+      },
+      {
+        id: 22,
+        category: 'special-legal',
+        catLabel: 'Court & Evidence',
+        title: 'Subpoena Ad Testificandum vs. Subpoena Duces Tecum',
+        subtitle: 'Nurses & Courtroom Evidence',
+        ref: 'Rules of Court',
+        definition: 'Subpoena Ad Testificandum commands a nurse to appear in court and give oral testimony. Subpoena Duces Tecum commands the custodian/witness to bring specific documents (e.g., original patient chart) to court.',
+        implication: 'The medical record is a legal document ("If it wasn’t charted, it wasn’t done"). Stick strictly to objective facts—never speculate—when testifying.'
+      },
+      {
+        id: 23,
+        category: 'special-legal',
+        catLabel: 'Evidence & Ethics',
+        title: 'Privileged Communication',
+        subtitle: 'Confidential Patient Disclosures & Legal Exceptions',
+        ref: 'Rules of Evidence • RA 10173',
+        definition: 'Confidential information shared by a patient with a healthcare provider for diagnosis or treatment cannot be disclosed in court without the patient’s consent.',
+        implication: 'Exceptions where disclosure is legally required: Child abuse, gunshot/stab wounds (reportable injuries), notifiable communicable diseases (RA 11332), and valid court orders.'
+      },
+      {
+        id: 24,
+        category: 'special-legal',
+        catLabel: 'Intentional Torts',
+        title: 'Intentional Torts in Nursing',
+        subtitle: 'Assault, Battery, False Imprisonment & Defamation',
+        ref: 'Civil & Tort Liability',
+        definition: 'Assault is the threat of harmful/offensive contact; Battery is actual non-consensual touching; False Imprisonment is unlawful restraint without medical/legal justification; Defamation is false statement harming reputation (Libel = written, Slander = spoken).',
+        implication: 'Applying physical restraints without a valid physician’s order (except brief emergency safety) constitutes False Imprisonment and Battery.'
+      }
+    ];
+
+    let filteredDeck = [...flashcardsData];
+
+    function filterCards(category) {
+      currentCategory = category;
+      currentCardIndex = 0;
+      isFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+          btn.classList.add('bg-court-900', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.remove('bg-court-900', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+
+      filteredDeck = category === 'all' 
+        ? [...flashcardsData] 
+        : flashcardsData.filter(c => c.category === category);
+
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const card = filteredDeck[currentCardIndex];
+      if (!card) return;
+
+      document.getElementById('card-counter').textContent = `Card ${currentCardIndex + 1} of ${filteredDeck.length}`;
+      document.getElementById('card-front-category').textContent = card.catLabel;
+      document.getElementById('card-front-title').textContent = card.title;
+      document.getElementById('card-front-subtitle').textContent = card.subtitle;
+      document.getElementById('card-back-ref').textContent = card.ref;
+      document.getElementById('card-back-definition').textContent = card.definition;
+      document.getElementById('card-back-implication').textContent = card.implication;
+
+      const masteredPill = document.getElementById('card-mastered-pill');
+      if (masteredIds.has(card.id)) {
+        masteredPill.classList.remove('hidden');
+      } else {
+        masteredPill.classList.add('hidden');
+      }
+
+      document.getElementById('badge-flashcards').textContent = `${masteredIds.size}/${flashcardsData.length}`;
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      if (isFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextCard() {
+      isFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      currentCardIndex = (currentCardIndex + 1) % filteredDeck.length;
+      setTimeout(renderFlashcard, 120);
+    }
+
+    function prevCard() {
+      isFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      currentCardIndex = (currentCardIndex - 1 + filteredDeck.length) % filteredDeck.length;
+      setTimeout(renderFlashcard, 120);
+    }
+
+    function markCardStatus(isMastered) {
+      const card = filteredDeck[currentCardIndex];
+      if (isMastered) {
+        if (!masteredIds.has(card.id)) {
+          masteredIds.add(card.id);
+          addXP(15, `Mastered ${card.title}`);
+        } else {
+          showToast(`Already mastered ${card.title}!`, 'success');
+        }
+      } else {
+        masteredIds.delete(card.id);
+        showToast(`Flagged ${card.title} for review`, 'info');
+      }
+      renderFlashcard();
+      nextCard();
+    }
+
+    function shuffleDeck() {
+      for (let i = filteredDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredDeck[i], filteredDeck[j]] = [filteredDeck[j], filteredDeck[i]];
+      }
+      currentCardIndex = 0;
+      isFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderFlashcard();
+      showToast('Deck shuffled!', 'info');
+    }
+
+    function resetMastery() {
+      masteredIds.clear();
+      currentCardIndex = 0;
+      isFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderFlashcard();
+      showToast('Flashcard mastery reset.', 'info');
+    }
+
+    // Keyboard navigation for Flashcards
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-flashcards').classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === 'ArrowRight') {
+        nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        prevCard();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. CODE LEX CLINICAL-LEGAL CRISIS SIMULATOR (5 BRANCHING CASES)
+    // -------------------------------------------------------------------------
+    const simCases = [
+      {
+        caseNum: 1,
+        unit: 'Emergency Department • 02:15 AM',
+        badge: 'RA 10932 • Anti-Hospital Deposit Law',
+        title: 'Critical Vehicular Trauma Without a Cash Deposit',
+        situation: 'An unconscious 28-year-old male arrives at the ER with severe head trauma and hypotension (BP 78/46 mmHg) following a motorcycle crash. His family has no cash on hand. The hospital billing clerk tells you to hold off on IV fluids and CT imaging until they sign a promissory note and pay a ₱15,000 emergency deposit.',
+        choices: [
+          {
+            label: 'A. Comply with the billing clerk and ask the family to secure the ₱15,000 deposit first to protect hospital revenue.',
+            correct: false,
+            deltas: { safety: -35, legal: -40, license: -35 },
+            ruling: 'ILLEGAL & UNSAFE! Under Republic Act No. 10932 (Strengthened Anti-Hospital Deposit Law of 2017), demanding deposits or advance payments prior to administering basic emergency care and stabilization is strictly prohibited and punishable by imprisonment and heavy fines.'
+          },
+          {
+            label: 'B. Immediately initiate emergency triage, airway/hemodynamic stabilization, and notify the ER physician while citing RA 10932.',
+            correct: true,
+            deltas: { safety: 0, legal: 0, license: 0 },
+            ruling: 'EXEMPLARY LEGAL ADVOCACY! RA 10932 mandates immediate life-saving emergency care and stabilization before any financial demand. You upheld both patient safety and Section 28 of RA 9173.'
+          },
+          {
+            label: 'C. Advise the family to immediately transfer the unstable patient to a government hospital without initiating IV access.',
+            correct: false,
+            deltas: { safety: -30, legal: -35, license: -30 },
+            ruling: 'VIOLATION OF RA 10932! Transferring an unstable emergency patient without first providing emergency stabilization and securing receiving hospital acceptance violates RA 10932 and constitutes patient abandonment/negligence.'
+          }
+        ]
+      },
+      {
+        caseNum: 2,
+        unit: 'Medical-Surgical Ward • 10:40 AM',
+        badge: 'Malpractice Elements & Strict Product Liability',
+        title: 'Questionable High-Alert Dose & Flickering Infusion Pump',
+        situation: 'You are preparing an IV Potassium Chloride (KCl) drip ordered for a hypokalemic patient. You notice two alarming issues: (1) the written order reads "40 mEq KCl IV bolus STAT" instead of a diluted infusion, and (2) the ward’s only available infusion pump has a cracked screen and intermittent occlusion alarm.',
+        choices: [
+          {
+            label: 'A. Administer the order exactly as written via free-flow gravity tubing since it is a doctor’s written prescription.',
+            correct: false,
+            deltas: { safety: -45, legal: -35, license: -45 },
+            ruling: 'FATAL MALPRACTICE! IV KCl bolus causes cardiac arrest. Under Personal Liability, following a manifestly erroneous physician order does NOT protect a nurse. All 5 Elements of Malpractice (Duty, Breach, Foreseeability, Proximate Cause, Injury) would be met.'
+          },
+          {
+            label: 'B. Use the flickering infusion pump anyway to deliver the KCl slowly, and mention the defect later.',
+            correct: false,
+            deltas: { safety: -30, legal: -25, license: -25 },
+            ruling: 'BREACH OF DUTY (EQUIPMENT SAFETY)! Under Strict Product Liability & nursing duty doctrines, a nurse must refuse to use known faulty equipment. Using a defective pump for a high-alert medication exposes the patient to foreseeable harm.'
+          },
+          {
+            label: 'C. Hold the unsafe bolus, clarify the order with the physician (escalating up the chain of command if needed), and tag the defective pump out of service while requesting a calibrated unit.',
+            correct: true,
+            deltas: { safety: 0, legal: 0, license: 0 },
+            ruling: 'GOLD-STANDARD JURISPRUDENCE! You demonstrated Persistent Advocacy, prevented a lethal medication error (avoiding all 5 Elements of Malpractice), and followed strict equipment safety protocols.'
+          }
+        ]
+      },
+      {
+        caseNum: 3,
+        unit: 'Infectious Disease Isolation Unit • 04:20 PM',
+        badge: 'RA 10173 • RA 11166 • RA 11332',
+        title: 'VIP Patient HIV Status & Notifiable Disease Disclosure',
+        situation: 'A local public figure is admitted with severe pneumonia and tests positive for both HIV and a DOH-listed notifiable infectious disease. A hospital co-worker from another floor texts you asking for a photo of the lab result, while the Hospital Infection Control Officer requests the official case report form for DOH surveillance.',
+        choices: [
+          {
+            label: 'A. Refuse the co-worker’s request completely, keep the chart secured, and submit the official surveillance report strictly through authorized Infection Control channels.',
+            correct: true,
+            deltas: { safety: 0, legal: 0, license: 0 },
+            ruling: 'SPOT-ON COMPLIANCE! You protected patient confidentiality under RA 10173 (Data Privacy Act) and RA 11166 (Philippine HIV & AIDS Policy Act) against unauthorized disclosure, while fulfilling mandatory public health reporting under RA 11332.'
+          },
+          {
+            label: 'B. Refuse both requests—including the Infection Control Officer—because RA 11166 prohibits sharing any diagnosis with anyone.',
+            correct: false,
+            deltas: { safety: -15, legal: -25, license: -15 },
+            ruling: 'INCOMPLETE LEGAL APPLICATION! While HIV status is strictly confidential under RA 11166, RA 11332 (Mandatory Reporting of Notifiable Diseases Act) legally requires reporting epidemic-prone diseases to authorized public health surveillance officers.'
+          },
+          {
+            label: 'C. Send a cropped screenshot of the lab result without the patient’s name to your co-worker so they can take precautions.',
+            correct: false,
+            deltas: { safety: -10, legal: -40, license: -35 },
+            ruling: 'SEVERE CRIMINAL & PRIVACY BREACH! Unauthorized sharing of identifiable/contextual medical records violates RA 10173 and RA 11166, carrying criminal penalties and PRC license revocation.'
+          }
+        ]
+      },
+      {
+        caseNum: 4,
+        unit: 'COVID/Isolation Respiratory Ward • 06:50 PM',
+        badge: 'PD 442 • RA 7305 • RA 11058 • CBA',
+        title: 'Mandatory Double Shift Without N95 Respirators',
+        situation: 'Two incoming night-shift nurses call in sick. The supervisor orders you to work an immediate 16-hour double shift without overtime pay, and tells you to reuse a torn surgical mask instead of an N95 respirator because central supply is locked.',
+        choices: [
+          {
+            label: 'A. Accept the uncompensated shift with the torn mask to avoid appearing insubordinate.',
+            correct: false,
+            deltas: { safety: -30, legal: -20, license: -15 },
+            ruling: 'VIOLATION OF LABOR & OSH RIGHTS! Under PD 442 (Labor Code), work beyond 8 hours requires at least +25% overtime pay (plus +10% night differential from 10 PM–6 AM). Under RA 11058 (OSH Law), employers must provide appropriate PPE.'
+          },
+          {
+            label: 'B. Invoke RA 11058 to demand proper N95 PPE before entering isolation, document overtime/night-differential entitlement (PD 442 / RA 7305), and file a staffing grievance through the union/CBA channel.',
+            correct: true,
+            deltas: { safety: 0, legal: 0, license: 0 },
+            ruling: 'EMPOWERED NURSE LEADER! You safeguarded occupational health under RA 11058, preserved statutory wage/overtime rights under PD 442 and RA 7305, and utilized proper Collective Bargaining grievance channels without abandoning patients.'
+          },
+          {
+            label: 'C. Walk out of the ward immediately mid-endorsement without notifying the Charge Nurse.',
+            correct: false,
+            deltas: { safety: -40, legal: -30, license: -40 },
+            ruling: 'PATIENT ABANDONMENT! Even during labor disputes, walking off duty without proper endorsement compromises patient safety and constitutes gross negligence under RA 9173.'
+          }
+        ]
+      },
+      {
+        caseNum: 5,
+        unit: 'Oncology Unit • 08:30 PM',
+        badge: 'Law on Wills • Crimes • Subpoena Duces Tecum',
+        title: 'Bedside Will Witnessing & Cover-Up Request',
+        situation: 'An alert, oriented terminal cancer patient asks you to witness his formal notarial will. Later that night, an intern realizes they charted an incorrect medication time and asks you to use correction fluid to erase the entry because a Subpoena Duces Tecum was just served for the chart.',
+        choices: [
+          {
+            label: 'A. Witness the will (confirming you are not a beneficiary and documenting his sound mind), refuse to alter the chart, and properly enter a late addendum note.',
+            correct: true,
+            deltas: { safety: 0, legal: 0, license: 0 },
+            ruling: 'IMPECCABLE LEGAL INTEGRITY! You verified testamentary capacity for the will and protected the integrity of subpoenaed evidence (Subpoena Duces Tecum). Never erase or falsify records—late entries must be transparently labeled as addenda.'
+          },
+          {
+            label: 'B. Use correction fluid on the chart to fix the intern’s mistake before sending the record to the court.',
+            correct: false,
+            deltas: { safety: -15, legal: -45, license: -45 },
+            ruling: 'CRIMINAL FELONY! Tampering with or falsifying medical records—especially under a Subpoena Duces Tecum—is a crime (Falsification of Documents) and destroys credibility in court.'
+          },
+          {
+            label: 'C. Refuse to witness the will even though the patient is alert and you are not a beneficiary, claiming nurses are legally barred from witnessing.',
+            correct: false,
+            deltas: { safety: 0, legal: -20, license: -10 },
+            ruling: 'MISCONCEPTION OF LAW! Nurses MAY witness a patient’s will provided the patient has testamentary capacity (legal age + sound mind) and the nurse is NOT named as a beneficiary in the will.'
+          }
+        ]
+      }
+    ];
+
+    let simState = {
+      currentIndex: 0,
+      safety: 100,
+      legal: 100,
+      license: 100,
+      selectedChoice: null,
+      score: 0
+    };
+
+    function renderSimulator() {
+      const stage = document.getElementById('sim-stage');
+      document.getElementById('meter-safety').textContent = `${Math.max(0, simState.safety)}%`;
+      document.getElementById('bar-safety').style.width = `${Math.max(0, simState.safety)}%`;
+      document.getElementById('meter-legal').textContent = `${Math.max(0, simState.legal)}%`;
+      document.getElementById('bar-legal').style.width = `${Math.max(0, simState.legal)}%`;
+      document.getElementById('meter-license').textContent = `${Math.max(0, simState.license)}%`;
+      document.getElementById('bar-license').style.width = `${Math.max(0, simState.license)}%`;
+
+      // End of simulation verdict screen
+      if (simState.currentIndex >= simCases.length) {
+        const avgScore = Math.round((simState.safety + simState.legal + simState.license) / 3);
+        const passed = simState.score >= 3 && avgScore >= 60;
+        if (passed) triggerConfetti();
+
+        stage.innerHTML = `
+          <div class="text-center space-y-5 py-4">
+            <div class="w-20 h-20 mx-auto rounded-full ${passed ? 'bg-emerald-100 text-emerald-700 border-4 border-emerald-500' : 'bg-spartan-100 text-spartan-700 border-4 border-spartan-600'} flex items-center justify-center text-4xl shadow-lg">
+              ${passed ? '⚖️' : '⚠️'}
+            </div>
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest ${passed ? 'text-emerald-700' : 'text-spartan-700'}">
+                End-of-Shift Judicial Verdict
+              </span>
+              <h3 class="font-judicial text-2xl sm:text-3xl font-extrabold text-court-900 mt-1">
+                ${passed ? 'PRC LICENSE PROTECTED — EXEMPLARY ADVOCATE!' : 'BOARD OF NURSING REVIEW REQUIRED'}
+              </h3>
+              <p class="text-sm text-slate-600 max-w-xl mx-auto mt-2">
+                You resolved <strong>${simState.score} out of ${simCases.length}</strong> clinical-legal crises with an overall Jurisprudence Integrity Rating of <strong>${avgScore}%</strong>.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500 uppercase">Safety</div>
+                <div class="text-lg font-extrabold text-emerald-700">${Math.max(0, simState.safety)}%</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500 uppercase">Compliance</div>
+                <div class="text-lg font-extrabold text-gold-600">${Math.max(0, simState.legal)}%</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500 uppercase">License</div>
+                <div class="text-lg font-extrabold text-spartan-700">${Math.max(0, simState.license)}%</div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap justify-center gap-3">
+              <button onclick="resetSimulator()" class="px-6 py-3 rounded-2xl bg-court-900 hover:bg-court-800 text-gold-400 font-bold text-sm shadow-lg transition">
+                🔄 Replay Shift Simulation
+              </button>
+              <button onclick="switchTab('perftask')" class="px-6 py-3 rounded-2xl bg-spartan-700 hover:bg-spartan-800 text-white font-bold text-sm shadow-lg transition">
+                📋 Proceed to Performance Task Builder →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const currentCase = simCases[simState.currentIndex];
+      const answered = simState.selectedChoice !== null;
+
+      let choicesHTML = currentCase.choices.map((ch, idx) => {
+        let styleClass = 'border-slate-200 hover:border-court-900 bg-slate-50/70 hover:bg-white';
+        let icon = '○';
+        if (answered) {
+          if (ch.correct) {
+            styleClass = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-2 ring-emerald-500/30';
+            icon = '✅';
+          } else if (simState.selectedChoice === idx) {
+            styleClass = 'border-spartan-600 bg-spartan-100/80 text-spartan-950 ring-2 ring-spartan-500/30';
+            icon = '❌';
+          } else {
+            styleClass = 'border-slate-200 opacity-50 bg-slate-50';
+          }
+        }
+
+        return `
+          <button ${answered ? 'disabled' : ''} onclick="selectSimChoice(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${styleClass}">
+            <span class="text-base mt-0.5 shrink-0">${icon}</span>
+            <span class="text-xs sm:text-sm font-semibold leading-relaxed">${ch.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      let feedbackHTML = '';
+      if (answered) {
+        const chosen = currentCase.choices[simState.selectedChoice];
+        feedbackHTML = `
+          <div class="mt-5 p-4 sm:p-5 rounded-2xl border-l-4 ${chosen.correct ? 'bg-emerald-50 border-emerald-600 text-emerald-950' : 'bg-spartan-100 border-spartan-700 text-spartan-950'} space-y-3">
+            <div class="font-judicial text-sm font-extrabold uppercase tracking-wider">
+              ${chosen.correct ? '⚖️ Judicial Ruling: Legally Sound Action (+40 XP)' : '⚠️ Judicial Ruling: Legal Liability Triggered!'}
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">${chosen.ruling}</p>
+            <div class="pt-1 flex justify-end">
+              <button onclick="nextSimCase()" class="px-5 py-2.5 rounded-xl bg-court-900 hover:bg-court-800 text-gold-400 font-bold text-xs sm:text-sm shadow-md transition">
+                ${simState.currentIndex === simCases.length - 1 ? 'View Final Judicial Verdict →' : 'Next Clinical Case →'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="bg-court-900 text-gold-400 text-xs font-extrabold px-3 py-1 rounded-full">CASE ${currentCase.caseNum} OF ${simCases.length}</span>
+            <span class="text-xs font-bold text-slate-500">${currentCase.unit}</span>
+          </div>
+          <span class="text-xs font-extrabold text-spartan-700 bg-spartan-100 px-3 py-1 rounded-full">${currentCase.badge}</span>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <h3 class="font-editorial text-xl sm:text-2xl font-bold text-court-900">${currentCase.title}</h3>
+          <div class="p-4 sm:p-5 rounded-2xl bg-parchment border border-slate-200/90 text-sm sm:text-base text-slate-800 leading-relaxed">
+            ${currentCase.situation}
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Select Your Nursing & Legal Intervention:</div>
+            ${choicesHTML}
+          </div>
+
+          ${feedbackHTML}
+        </div>
+      `;
+    }
+
+    function selectSimChoice(idx) {
+      if (simState.selectedChoice !== null) return;
+      simState.selectedChoice = idx;
+      const chosen = simCases[simState.currentIndex].choices[idx];
+      simState.safety += chosen.deltas.safety;
+      simState.legal += chosen.deltas.legal;
+      simState.license += chosen.deltas.license;
+
+      if (chosen.correct) {
+        simState.score += 1;
+        addXP(40, `Resolved Case ${simCases[simState.currentIndex].caseNum}`);
+      } else {
+        showToast('Legal infraction recorded! Review the judicial ruling.', 'danger');
+      }
+      renderSimulator();
+    }
+
+    function nextSimCase() {
+      simState.currentIndex += 1;
+      simState.selectedChoice = null;
+      renderSimulator();
+    }
+
+    function resetSimulator() {
+      simState = {
+        currentIndex: 0,
+        safety: 100,
+        legal: 100,
+        license: 100,
+        selectedChoice: null,
+        score: 0
+      };
+      renderSimulator();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. PERFORMANCE TASK AUDIT BUILDER
+    // -------------------------------------------------------------------------
+    let auditItems = [
+      {
+        scenario: 'Demanding an advance cash deposit from an unstable trauma patient at the ER triage desk prior to life-saving stabilization.',
+        law: 'RA 10932 — Strengthened Anti-Hospital Deposit Law (2017)',
+        liability: 'Personal Liability + Criminal/Administrative Sanctions',
+        protocol: 'Immediately initiate emergency airway/circulatory stabilization and notify the ER physician before any billing inquiry; document time of arrival and triage status.'
+      }
+    ];
+
+    function renderAuditPreview() {
+      document.getElementById('prev-student').textContent = document.getElementById('audit-student-name').value || 'BSN 4106 — Group 3';
+      document.getElementById('prev-unit').textContent = document.getElementById('audit-unit').value;
+      document.getElementById('prev-instructor').textContent = document.getElementById('audit-instructor').value;
+
+      const tbody = document.getElementById('audit-table-body');
+      if (auditItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">No clinical-legal hazards added yet. Use the form on the left or click "Load Sample ER/Ward Audit".</td></tr>`;
+      } else {
+        tbody.innerHTML = auditItems.map((item, idx) => `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="p-3 font-extrabold text-court-900">${idx + 1}</td>
+            <td class="p-3 text-slate-800 font-medium">${item.scenario}</td>
+            <td class="p-3">
+              <div class="font-bold text-spartan-700">${item.law}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${item.liability}</div>
+            </td>
+            <td class="p-3 text-slate-700">${item.protocol}</td>
+            <td class="p-3 no-print">
+              <button onclick="removeAuditItem(${idx})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">Remove</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const statusEl = document.getElementById('audit-status-text');
+      if (auditItems.length >= 3) {
+        statusEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Exemplary Standard Met (${auditItems.length} hazards analyzed).</span> Ready to print or copy!`;
+      } else {
+        statusEl.textContent = `Currently ${auditItems.length}/3 hazards added. Add ${3 - auditItems.length} more to reach Exemplary status.`;
+      }
+    }
+
+    function addAuditItem() {
+      const scenario = document.getElementById('risk-scenario').value.trim();
+      const law = document.getElementById('risk-law').value;
+      const liability = document.getElementById('risk-liability').value;
+      const protocol = document.getElementById('risk-protocol').value.trim();
+
+      if (!scenario || !protocol) {
+        showToast('Please enter both the Clinical Situation and Preventive Protocol.', 'danger');
+        return;
+      }
+
+      auditItems.push({ scenario, law, liability, protocol });
+      document.getElementById('risk-scenario').value = '';
+      document.getElementById('risk-protocol').value = '';
+      renderAuditPreview();
+      addXP(25, 'Added Clinical-Legal Risk Audit Entry');
+    }
+
+    function removeAuditItem(idx) {
+      auditItems.splice(idx, 1);
+      renderAuditPreview();
+    }
+
+    function loadSampleAudit() {
+      auditItems = [
+        {
+          scenario: 'Requiring an advance deposit from an unstable trauma patient in the ER before administering emergency fluids and stabilization.',
+          law: 'RA 10932 — Strengthened Anti-Hospital Deposit Law (2017)',
+          liability: 'Personal Liability + Criminal/Administrative Sanctions',
+          protocol: 'Provide immediate emergency stabilization prior to financial/billing procedures; document vital signs, triage acuity, and receiving physician endorsement.'
+        },
+        {
+          scenario: 'Using a known malfunctioning infusion pump for high-alert potassium chloride infusion without biomedical calibration.',
+          law: 'Strict Product Liability & Breach of Duty (Faulty Equipment)',
+          liability: 'Joint Liability (Nurse, Physician & Hospital / Respondeat Superior)',
+          protocol: 'Refuse use of defective equipment, attach an "Out of Service" tag immediately, report to Biomedical Engineering, and use only validated equipment.'
+        },
+        {
+          scenario: 'Leaving open patient charts with HIV test results visible at a public nurses’ station counter.',
+          law: 'RA 10173 — Data Privacy Act of 2012 & RA 11166 (HIV Policy Act)',
+          liability: 'Personal Liability + Criminal/Administrative Sanctions',
+          protocol: 'Enforce strict chart privacy, log off EHR terminals immediately, and restrict HIV status disclosure strictly to authorized direct-care providers.'
+        },
+        {
+          scenario: 'Assigning an unoriented newly hired nurse to independently manage high-acuity ventilated patients without supervision.',
+          law: 'RA 9173 — Philippine Nursing Act of 2002 & Manager Liability',
+          liability: 'Manager Liability (Negligent Supervision / Improper Delegation)',
+          protocol: 'Match patient acuity with documented RN competency, pair orientees with certified preceptors, and escalate unsafe staffing ratios via chain of command.'
+        }
+      ];
+      renderAuditPreview();
+      addXP(20, 'Loaded Exemplary 4-Point Clinical Audit');
+    }
+
+    function copyAuditSummary() {
+      const student = document.getElementById('audit-student-name').value;
+      const unit = document.getElementById('audit-unit').value;
+      let text = `BATANGAS STATE UNIVERSITY - COLLEGE OF HEALTH SCIENCES\nNCM 119: LEGAL RESPONSIBILITIES — CLINICAL-LEGAL RISK AUDIT\nSubmitted by: ${student}\nClinical Unit: ${unit}\n------------------------------------------------------------\n`;
+      auditItems.forEach((item, i) => {
+        text += `\n${i + 1}. HAZARD: ${item.scenario}\n   LAW & LIABILITY: ${item.law} (${item.liability})\n   PREVENTIVE PROTOCOL: ${item.protocol}\n`;
+      });
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('Audit report copied to clipboard! Ready to paste into Word/Docs.', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. QUICK-REFERENCE PH NURSING LAW CODEX
+    // -------------------------------------------------------------------------
+    const codexItems = [
+      { code: 'RA 9173', title: 'Philippine Nursing Act of 2002', tag: 'Nursing Law', desc: 'Regulates nursing education, NLE licensure (Sec. 13), Scope of Nursing Practice (Sec. 28), PRBON powers, and grounds for license suspension/revocation.' },
+      { code: 'Board Res. 220 s. 2004', title: 'Code of Ethics for Registered Nurses', tag: 'Ethics & Law', desc: 'Establishes ethical duties of Filipino RNs toward patients, co-workers, society, environment, and the profession.' },
+      { code: 'RA 11223', title: 'Universal Health Care Act (2019)', tag: 'Health Law', desc: 'Guarantees equitable access to quality, affordable health services and automatic PhilHealth enrollment for all Filipinos.' },
+      { code: 'RA 10173', title: 'Data Privacy Act of 2012', tag: 'Privacy & Evidence', desc: 'Protects sensitive personal information including medical records and diagnoses against unauthorized processing or disclosure.' },
+      { code: 'RA 10932', title: 'Strengthened Anti-Hospital Deposit Law (2017)', tag: 'Emergency Law', desc: 'Prohibits demanding deposits/advance payments before emergency treatment and stabilization in serious/emergency cases.' },
+      { code: 'RA 11166', title: 'Philippine HIV and AIDS Policy Act (2018)', tag: 'Patient Rights', desc: 'Protects PLHIV from discrimination and strictly safeguards confidentiality of HIV testing and status.' },
+      { code: 'RA 11332', title: 'Mandatory Reporting of Notifiable Diseases Act (2019)', tag: 'Public Health', desc: 'Requires prompt reporting of notifiable diseases and public health events for surveillance and outbreak containment.' },
+      { code: 'RA 11036', title: 'Mental Health Act (2018)', tag: 'Patient Rights', desc: 'Protects rights of persons with mental health conditions and integrates mental healthcare into community and hospital settings.' },
+      { code: 'RA 7305', title: 'Magna Carta of Public Health Workers (1992)', tag: 'Labor & Public Health', desc: 'Grants hazard pay, subsistence/laundry allowances, longevity pay, and security protections to government health workers.' },
+      { code: 'PD 442', title: 'Labor Code of the Philippines (1974)', tag: 'Labor Law', desc: 'Governs 8-hour workday, +25% overtime pay, +10% night differential (10 PM–6 AM), 5-day SIL, probationary rules (max 6 mos), and security of tenure.' },
+      { code: 'RA 11058', title: 'Occupational Safety & Health Standards Law (2018)', tag: 'Workplace Safety', desc: 'Mandates free PPE, hazard training, OSH programs, and workers’ right to refuse unsafe work in imminent danger.' },
+      { code: 'RA 11210 & RA 8187', title: '105-Day Expanded Maternity & Paternity Leave Laws', tag: 'Labor Benefits', desc: '105 days paid maternity leave (+15 solo parent; 60 miscarriage) and 7 days paid paternity leave for married male employees.' },
+      { code: 'PD 851', title: '13th-Month Pay Law (1975)', tag: 'Labor Benefits', desc: 'Requires employers to pay rank-and-file employees at least 1/12 of total basic annual salary.' },
+      { code: 'RA 9481 & EO 180', title: 'Right to Self-Organization & Collective Bargaining', tag: 'Labor Unions', desc: 'Protects private (RA 9481) and government (EO 180) workers’ constitutional right to form unions and negotiate CBAs.' },
+      { code: '5 Elements of Malpractice', title: 'Professional Negligence Liability Test', tag: 'Tort Law', desc: 'Requires all 5: (1) Duty, (2) Breach of Duty, (3) Foreseeability of Harm, (4) Direct Causation, and (5) Actual Injury.' },
+      { code: 'Respondeat Superior', title: 'Vicarious & Joint Liability Doctrine', tag: 'Tort Law', desc: 'Employer is vicariously liable for employee negligence within scope of work, alongside Personal Liability of the negligent nurse.' }
+    ];
+
+    function renderCodex() {
+      const q = document.getElementById('codex-search').value.toLowerCase().trim();
+      const filtered = codexItems.filter(item => 
+        item.code.toLowerCase().includes(q) || 
+        item.title.toLowerCase().includes(q) || 
+        item.desc.toLowerCase().includes(q) ||
+        item.tag.toLowerCase().includes(q)
+      );
+
+      const grid = document.getElementById('codex-grid');
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-gold-500 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-judicial text-xs font-extrabold text-spartan-700 bg-spartan-100 px-2.5 py-1 rounded-lg">${item.code}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${item.tag}</span>
+            </div>
+            <h3 class="font-bold text-base text-court-900">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CELEBRATION CONFETTI EFFECT
+    // -------------------------------------------------------------------------
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#D4AF37', '#8B1E24', '#0B132B', '#10B981', '#F59E0B'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+          p.y += p.d;
+          p.x += Math.sin(frame * 0.05 + p.tilt);
+        });
+        frame++;
+        if (frame < 140) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // Initialize all views on load
+    window.onload = function() {
+      renderFlashcard();
+      renderSimulator();
+      renderAuditPreview();
+      renderCodex();
+    };
+  </script>
+</body>
+</html>
